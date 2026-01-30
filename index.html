@@ -1,0 +1,3976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rewardify Pro - 100000 نقطة = 10 دولار + جوائز Free Fire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        /* ===== CSS الأساسي ===== */
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #34d399;
+            --secondary: #1e40af;
+            --secondary-dark: #1e3a8a;
+            --secondary-light: #3b82f6;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --card-bg: #ffffff;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --ad-color: #FF5722;
+            --offerwall-color: #4CAF50;
+            --fire-orange: #FF6600;
+            --fire-red: #FF3300;
+            --fire-yellow: #FFAA00;
+            --diamond-blue: #33CCFF;
+            --gold: #FFD700;
+            --silver: #C0C0C0;
+            --bronze: #CD7F32;
+            --cash-green: #10b981;
+            --cash-dark-green: #059669;
+            --dollar-color: #FFD700;
+        }
+
+        [data-theme="dark"] {
+            --dark: #f9fafb;
+            --light: #1f2937;
+            --card-bg: #374151;
+            --gray-light: #4b5563;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            transition: var(--transition);
+            padding-bottom: 80px;
+        }
+
+        body.rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        /* ===== شاشة التحميل ===== */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loading-content .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .loading-content .logo i {
+            font-size: 3rem;
+        }
+
+        .loading-content .logo h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ===== صفحة التسجيل ===== */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+        }
+
+        .auth-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .auth-logo i {
+            font-size: 2.5rem;
+        }
+
+        .auth-logo h2 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--gray-light);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .auth-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 2rem 0;
+            color: var(--gray);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background-color: var(--gray-light);
+        }
+
+        .divider span {
+            padding: 0 1rem;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: white;
+            color: #333;
+            border: 2px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .google-btn:hover {
+            background-color: #f8f9fa;
+            border-color: var(--primary);
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: var(--gray);
+        }
+
+        .auth-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background-color: #fee;
+            color: #c33;
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 1.5rem;
+            border: 1px solid #fcc;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* ===== الهيدر ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            box-shadow: var(--card-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 1.5rem;
+        }
+
+        .points-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .points-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* ===== عرض الدولار ===== */
+        .dollar-display {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, var(--dollar-color), #ff9900);
+            padding: 5px 12px;
+            border-radius: 20px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        /* ===== مؤشر الحد اليومي ===== */
+        .daily-limit-indicator {
+            background: linear-gradient(135deg, #ef4444, #f59e0b);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 10px;
+        }
+
+        /* ===== الأزرار ===== */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-ad {
+            background: linear-gradient(135deg, var(--ad-color), #FF9800);
+            color: white;
+            border: 1px solid #FF9800;
+        }
+
+        .btn-ad:hover {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);
+        }
+
+        .btn-offer {
+            background: linear-gradient(135deg, var(--offerwall-color), #8BC34A);
+            color: white;
+            border: 1px solid #8BC34A;
+        }
+
+        .btn-offer:hover {
+            background: linear-gradient(135deg, #8BC34A, #689F38);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-fire {
+            background: linear-gradient(135deg, var(--fire-orange), var(--fire-red));
+            color: white;
+            border: 1px solid var(--fire-yellow);
+        }
+
+        .btn-fire:hover {
+            background: linear-gradient(135deg, var(--fire-red), #CC0000);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 102, 0, 0.3);
+        }
+
+        .btn-cash {
+            background: linear-gradient(135deg, var(--cash-green), var(--dollar-color));
+            color: #333;
+            border: 1px solid var(--dollar-color);
+        }
+
+        .btn-cash:hover {
+            background: linear-gradient(135deg, var(--dollar-color), #ff9900);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-large {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+        }
+
+        /* ===== زر المكافآت العائم ===== */
+        .floating-bonus-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+            transition: var(--transition);
+            z-index: 99;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        body.rtl .floating-bonus-btn {
+            left: auto;
+            right: 30px;
+        }
+
+        .floating-bonus-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);
+        }
+
+        /* ===== القائمة الجانبية ===== */
+        .side-nav {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: var(--card-bg);
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+        }
+
+        .side-nav.active {
+            right: 0;
+        }
+
+        body.rtl .side-nav {
+            right: auto;
+            left: -300px;
+        }
+
+        body.rtl .side-nav.active {
+            left: 0;
+        }
+
+        .nav-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .user-details h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+
+        .user-level {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 1rem 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: var(--gray-light);
+            color: var(--primary);
+        }
+
+        .nav-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            border-top: 1px solid var(--gray-light);
+        }
+
+        .referral-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .referral-code {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background-color: var(--gray-light);
+            border-radius: var(--border-radius);
+            font-family: monospace;
+            font-weight: 600;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* ===== المحتوى الرئيسي ===== */
+        .main-content {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .welcome-section {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .welcome-section h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+
+        /* ===== نظام المستويات ===== */
+        .level-container {
+            margin: 2rem 0;
+        }
+
+        .level-progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .level-badge {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--silver));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+        }
+
+        .level-info {
+            flex: 1;
+        }
+
+        .level-text {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        /* ===== تقدم الـ 5 أيام ===== */
+        .five-days-progress {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            border-radius: var(--border-radius);
+            color: white;
+            text-align: center;
+        }
+
+        .progress-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .days-progress {
+            display: flex;
+            justify-content: space-between;
+            margin: 1.5rem 0;
+        }
+
+        .day-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .day-circle.active {
+            background-color: white;
+            color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .day-circle.completed {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .day-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .day-points {
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .progress-line {
+            flex: 1;
+            height: 4px;
+            background-color: rgba(255, 255, 255, 0.2);
+            margin-top: 23px;
+            position: relative;
+        }
+
+        .progress-line.completed {
+            background-color: #f59e0b;
+        }
+
+        .total-points-goal {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        /* ===== الحدود اليومية ===== */
+        .daily-limit-card {
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .limit-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .limit-bar {
+            flex: 1;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.3);
+            border-radius: 5px;
+            margin: 0 1rem;
+            overflow: hidden;
+        }
+
+        .limit-fill {
+            height: 100%;
+            background-color: white;
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .limit-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* ===== قائمة العروض ===== */
+        .limits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .limit-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid var(--gray-light);
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .limit-item h4 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+        
+        .limit-points {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* ===== الإعلانات ===== */
+        .ads-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .ad-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--ad-color);
+            text-align: center;
+        }
+
+        .ad-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(255, 87, 34, 0.1);
+        }
+
+        .ad-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, var(--ad-color), #FF9800);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .ad-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .ad-description {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .ad-reward {
+            color: var(--ad-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ===== العروض الكبيرة ===== */
+        .offerwall-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .offer-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--offerwall-color);
+        }
+
+        .offer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.1);
+        }
+
+        .offer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .offer-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .offer-reward {
+            background-color: var(--offerwall-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .offer-difficulty {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #f59e0b;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .difficulty-badge {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .difficulty-easy {
+            background-color: #10b981;
+            color: white;
+        }
+
+        .difficulty-medium {
+            background-color: #f59e0b;
+            color: white;
+        }
+
+        .difficulty-hard {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        /* ===== المهام اليومية ===== */
+        .daily-tasks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .daily-task-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+            position: relative;
+        }
+
+        .daily-task-card.completed {
+            border-left-color: #10b981;
+            opacity: 0.7;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .task-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .task-reward {
+            background-color: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .task-progress {
+            height: 6px;
+            background-color: var(--gray-light);
+            border-radius: 3px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .task-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== دولاب الحظ ===== */
+        .wheel-container {
+            text-align: center;
+            padding: 2rem;
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            margin: 1.5rem 0;
+            box-shadow: var(--card-shadow);
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 2rem;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 0 10px #f59e0b, 0 10px 30px rgba(0, 0, 0, 0.3);
+            background: conic-gradient(
+                #10b981 0deg 60deg,
+                #3b82f6 60deg 120deg,
+                #8b5cf6 120deg 180deg,
+                #ec4899 180deg 240deg,
+                #f59e0b 240deg 300deg,
+                #ef4444 300deg 360deg
+            );
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            z-index: 10;
+            color: #ef4444;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .wheel-timer {
+            font-size: 1.1rem;
+            color: var(--gray);
+            margin: 1rem 0;
+            background: var(--gray-light);
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .spin-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 1rem;
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ===== جوائز Free Fire ===== */
+        .fire-rewards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .fire-reward-card {
+            background: linear-gradient(135deg, #1a1a1a, #333333);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(255, 102, 0, 0.2);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            border-image: linear-gradient(135deg, var(--fire-orange), var(--fire-yellow)) 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fire-reward-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(255, 102, 0, 0.3);
+        }
+
+        .fire-reward-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 102, 0, 0.1),
+                rgba(255, 170, 0, 0.05),
+                transparent
+            );
+            transform: rotate(30deg);
+        }
+
+        .fire-reward-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .fire-badge {
+            background: linear-gradient(135deg, var(--fire-red), var(--fire-orange));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .diamond-count {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--diamond-blue);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .fire-reward-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+        }
+
+        .fire-reward-list li {
+            margin-bottom: 8px;
+            padding-right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .fire-reward-list li i {
+            color: var(--fire-yellow);
+            font-size: 0.9rem;
+        }
+
+        .points-cost {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cost-label {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .cost-value {
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        /* ===== بطاقات الهدايا ===== */
+        .gift-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .gift-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .gift-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .gift-card-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .gift-card-icon.paypal { background: linear-gradient(135deg, #003087, #009CDE); }
+        .gift-card-icon.amazon { background: linear-gradient(135deg, #FF9900, #FFD700); }
+
+        .gift-card-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .gift-card-cost {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== لوحة المتصدرين ===== */
+        .leaderboard-container {
+            margin: 2rem 0;
+        }
+
+        .leaderboard-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1rem;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .leaderboard-row:last-child {
+            border-bottom: none;
+        }
+
+        .rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 1rem;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, var(--gold), #FFC107); color: #333; }
+        .rank-2 { background: linear-gradient(135deg, var(--silver), #E0E0E0); color: #333; }
+        .rank-3 { background: linear-gradient(135deg, var(--bronze), #A0522D); color: white; }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 1rem;
+            background: var(--gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .user-info-small {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+        }
+
+        .user-points {
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* ===== سوق التبادل ===== */
+        .marketplace-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .market-item {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .market-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .item-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .item-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-price {
+            color: var(--primary);
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        /* ===== الصفحات الأخرى ===== */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            margin: 1.5rem 0;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ===== التنبيهات ===== */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideUp {
+            from {
+                bottom: 50px;
+                opacity: 0;
+            }
+            to {
+                bottom: 100px;
+                opacity: 1;
+            }
+        }
+
+        /* ===== أدوات تحويل النقاط ===== */
+        .points-converter {
+            background: linear-gradient(135deg, var(--cash-green), var(--dollar-color));
+            padding: 15px;
+            border-radius: var(--border-radius);
+            color: #333;
+            text-align: center;
+            margin: 1rem 0;
+            font-weight: bold;
+        }
+
+        .dollar-equivalent {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+
+        /* ===== الأدوات المساعدة ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-primary {
+            color: var(--primary);
+        }
+
+        .points-updated {
+            animation: pointsUpdate 0.5s ease;
+        }
+
+        @keyframes pointsUpdate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ad-title-style {
+            color: var(--ad-color);
+        }
+
+        .offer-title-style {
+            color: var(--offerwall-color);
+        }
+
+        .fire-title {
+            background: linear-gradient(135deg, var(--fire-orange), var(--fire-yellow));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+
+        /* ===== التجاوب ===== */
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .welcome-section h1 {
+                font-size: 2rem;
+            }
+            
+            .side-nav {
+                width: 100%;
+                right: -100%;
+            }
+            
+            body.rtl .side-nav {
+                left: -100%;
+            }
+            
+            .floating-bonus-btn {
+                bottom: 20px;
+                left: 20px;
+            }
+            
+            body.rtl .floating-bonus-btn {
+                right: 20px;
+            }
+            
+            .wheel-wrapper {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .days-progress {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 1rem;
+            }
+            
+            .progress-line {
+                display: none;
+            }
+            
+            .daily-tasks-container,
+            .ads-container,
+            .offerwall-container,
+            .fire-rewards-container,
+            .gift-cards-grid,
+            .marketplace-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-card {
+                padding: 1.5rem;
+            }
+            
+            body {
+                padding-bottom: 60px;
+            }
+        }
+    </style>
+</head>
+<body class="rtl" data-theme="light">
+    <!-- شاشة التحميل -->
+    <div id="loading-screen">
+        <div class="loading-content">
+            <div class="logo">
+                <i class="fas fa-gem"></i>
+                <h1>Rewardify Pro</h1>
+            </div>
+            <div class="spinner"></div>
+            <p id="loading-text">جاري تحميل التطبيق...</p>
+            <button id="skip-loading" style="margin-top: 20px; padding: 10px 20px; background: white; color: var(--primary); border: none; border-radius: var(--border-radius); font-weight: bold; cursor: pointer;">
+                تخطي التحميل
+            </button>
+        </div>
+    </div>
+
+    <!-- صفحة التسجيل/الدخول -->
+    <div id="auth-container" class="hidden">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i class="fas fa-gem"></i>
+                        <h2>Rewardify Pro</h2>
+                    </div>
+                    <h3>اكسب 100000 نقطة = 10 دولار من الإعلانات + جوائز Free Fire!</h3>
+                    <div class="points-converter" style="margin-top: 10px;">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>كل 10,000 نقطة = 1 دولار | الحد اليومي: 33,000 نقطة</span>
+                    </div>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab active" id="login-tab">تسجيل الدخول</button>
+                    <button class="auth-tab" id="register-tab">إنشاء حساب</button>
+                </div>
+                
+                <div id="error-message" class="error-message"></div>
+                
+                <!-- نموذج تسجيل الدخول -->
+                <form id="login-form" class="auth-form active">
+                    <div class="form-group">
+                        <label for="login-email">البريد الإلكتروني</label>
+                        <input type="email" id="login-email" class="form-control" placeholder="أدخل بريدك الإلكتروني" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">كلمة المرور</label>
+                        <input type="password" id="login-password" class="form-control" placeholder="أدخل كلمة المرور" required>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">
+                        <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                    </button>
+                </form>
+                
+                <!-- نموذج إنشاء حساب -->
+                <form id="register-form" class="auth-form">
+                    <div class="form-group">
+                        <label for="register-name">الاسم الكامل</label>
+                        <input type="text" id="register-name" class="form-control" placeholder="أدخل اسمك الكامل" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-email">البريد الإلكتروني</label>
+                        <input type="email" id="register-email" class="form-control" placeholder="أدخل بريدك الإلكتروني" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-password">كلمة المرور</label>
+                        <input type="password" id="register-password" class="form-control" placeholder="أدخل كلمة مرور قوية" minlength="6" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-confirm-password">تأكيد كلمة المرور</label>
+                        <input type="password" id="register-confirm-password" class="form-control" placeholder="أعد إدخال كلمة المرور" required>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">
+                        <i class="fas fa-user-plus"></i> إنشاء حساب
+                    </button>
+                </form>
+                
+                <div class="divider">
+                    <span>أو</span>
+                </div>
+                
+                <button class="google-btn" id="google-login">
+                    <i class="fab fa-google"></i> تسجيل الدخول بـ Google
+                </button>
+                
+                <div class="auth-footer">
+                    <p>بإنشاء حساب، فإنك توافق على <a href="#" class="auth-link">شروط الخدمة</a> و <a href="#" class="auth-link">سياسة الخصوصية</a></p>
+                    <p style="margin-top: 15px;">
+                        <button id="demo-login" class="auth-link" style="background: none; border: none; font-size: 1rem;">
+                            <i class="fas fa-user-circle"></i> دخول تجريبي بدون تسجيل
+                        </button>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- التطبيق الرئيسي -->
+    <div id="app-container" class="hidden">
+        <!-- الهيدر -->
+        <header class="header">
+            <div class="header-left">
+                <button class="menu-btn" id="menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo">
+                    <i class="fas fa-gem"></i>
+                    <span>Rewardify Pro</span>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="points-display">
+                    <i class="fas fa-coins"></i>
+                    <span id="user-points">0</span>
+                    <span class="points-label">نقطة</span>
+                    <div class="dollar-display" id="dollar-value">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>0.00</span>
+                    </div>
+                    <div class="daily-limit-indicator" id="daily-limit-indicator">
+                        <i class="fas fa-chart-line"></i>
+                        <span id="daily-progress">0/33,000</span>
+                    </div>
+                </div>
+                <button class="notification-btn" id="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge hidden">0</span>
+                </button>
+                <button class="profile-btn" id="profile-btn">
+                    <i class="fas fa-user"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- القائمة الجانبية -->
+        <nav class="side-nav" id="side-nav">
+            <div class="nav-header">
+                <div class="user-info">
+                    <div class="avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <h3 id="user-name">زائر</h3>
+                        <p class="user-level">المستوى: <span id="user-level">1</span></p>
+                        <div class="dollar-display" style="margin-top: 5px;">
+                            <i class="fas fa-dollar-sign"></i>
+                            <span id="side-dollar-value">0.00</span>
+                        </div>
+                        <div class="daily-limit-indicator" style="margin-top: 5px; font-size: 0.8rem;">
+                            <i class="fas fa-clock"></i>
+                            <span id="side-daily-progress">0/33,000</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="close-nav" id="close-nav">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link active" data-page="dashboard"><i class="fas fa-home"></i> الرئيسية</a></li>
+                <li><a href="#" class="nav-link" data-page="ads"><i class="fas fa-ad"></i> الإعلانات</a></li>
+                <li><a href="#" class="nav-link" data-page="offerwall"><i class="fas fa-gift"></i> العروض الكبيرة</a></li>
+                <li><a href="#" class="nav-link" data-page="daily-wheel"><i class="fas fa-sync-alt"></i> دولاب اليوم</a></li>
+                <li><a href="#" class="nav-link" data-page="daily-tasks"><i class="fas fa-tasks"></i> مهام اليوم</a></li>
+                <li><a href="#" class="nav-link" data-page="five-days"><i class="fas fa-calendar"></i> تحدي 5 أيام</a></li>
+                <li><a href="#" class="nav-link" data-page="fire-rewards"><i class="fas fa-fire"></i> جوائز Free Fire</a></li>
+                <li><a href="#" class="nav-link" data-page="leaderboard"><i class="fas fa-trophy"></i> المتصدرين</a></li>
+                <li><a href="#" class="nav-link" data-page="withdraw"><i class="fas fa-wallet"></i> السحب (100,000 نقطة)</a></li>
+                <li><a href="#" class="nav-link" data-page="profile"><i class="fas fa-cog"></i> الإعدادات</a></li>
+            </ul>
+            
+            <div class="nav-footer">
+                <div class="referral-section">
+                    <p>ادعُ أصدقاء واكسب 10,000 نقطة!</p>
+                    <div class="referral-code">
+                        <span id="referral-code">تحميل...</span>
+                        <button class="copy-btn" id="copy-referral">
+                            <i class="far fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                </button>
+            </div>
+        </nav>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content" id="main-content">
+            <!-- محتوى الصفحات سيتم تحميله هنا -->
+            <div id="page-content"></div>
+        </main>
+
+        <!-- زر المكافآت العائم -->
+        <button class="floating-bonus-btn" id="bonus-btn">
+            <i class="fas fa-gift"></i>
+            <span class="bonus-timer" id="bonus-timer">24:00:00</span>
+        </button>
+
+        <!-- نافذة عرض الفيديو المكافئ -->
+        <div class="rewarded-video-modal" id="rewarded-video-modal">
+            <div class="video-modal-content">
+                <h2>🎬 فيديو مكافئ</h2>
+                <p>شاهد هذا الفيديو بالكامل لتحصل على المكافأة</p>
+                <div class="video-reward" id="video-reward">+2,500 نقطة</div>
+                <div class="video-timer" id="video-timer">30 ثانية متبقية</div>
+                <div id="video-container">
+                    <div style="background: #f0f0f0; width: 100%; height: 200px; border-radius: var(--border-radius); display: flex; align-items: center; justify-content: center; margin: 1rem 0;">
+                        <i class="fas fa-play-circle" style="font-size: 3rem; color: var(--primary);"></i>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" id="close-video-btn" style="margin-top: 1rem;">
+                    <i class="fas fa-times"></i> إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== تهيئة Firebase مع معالجة الأخطاء =====
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDjZYN7UPBMykYroy80h4jmxoZdYj24T8",
+            authDomain: "rewardify-2a073.firebaseapp.com",
+            projectId: "rewardify-2a073",
+            storageBucket: "rewardify-2a073.firebasestorage.app",
+            messagingSenderId: "557474459055",
+            appId: "1:557474459055:web:0d2b830798606ca124535a",
+            measurementId: "G-Z3X608YQS7"
+        };
+
+        let auth, db;
+        let firebaseInitialized = false;
+
+        try {
+            // تهيئة Firebase
+            firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            firebaseInitialized = true;
+            console.log("Firebase initialized successfully");
+        } catch (error) {
+            console.error("Firebase initialization error:", error);
+            firebaseInitialized = false;
+        }
+
+        // ===== تطبيق Rewardify Pro المدمج - نظام 100,000 نقطة = 10 دولار =====
+        class RewardifyProApp {
+            constructor() {
+                this.currentUser = null;
+                this.userData = null;
+                this.currentPage = 'dashboard';
+                this.isDemoMode = false;
+                
+                // ===== نظام النقاط الجديد - 100,000 نقطة = 10 دولار =====
+                this.pointSystem = {
+                    // 100,000 نقطة = 10 دولار
+                    pointsPerDollar: 10000,        // 1 دولار = 10,000 نقطة
+                    minWithdrawal: 100000,         // الحد الأدنى للسحب 10 دولار = 100,000 نقطة
+                    minFireReward: 100000,         // الحد الأدنى لجوائز Free Fire = 10 دولار
+                    minGiftCard: 100000,           // الحد الأدنى لبطاقات الهدايا = 10 دولار
+                    referralBonus: 10000,          // مكافأة الإحالة 1 دولار
+                    registrationBonus: 10000,      // مكافأة التسجيل 1 دولار
+                    
+                    // الخوارزميات الجديدة
+                    dailyLimit: 33000,             // الحد اليومي 33,000 نقطة
+                    weeklyLimit: 100000,           // الحد الأسبوعي 100,000 نقطة
+                    monthlyLimit: 300000,          // الحد الشهري 300,000 نقطة
+                    
+                    // نسب توزيع المهام اليومية
+                    maxDailyFromAds: 15000,        // الحد الأقصى من الإعلانات يومياً
+                    maxDailyFromOffers: 15000,     // الحد الأقصى من العروض يومياً
+                    maxDailyFromTasks: 5000,       // الحد الأقصى من المهام اليومية
+                    maxDailyFromWheel: 3000,       // الحد الأقصى من دولاب الحظ
+                    
+                    // نظام الحدود الفرعية
+                    limits: {
+                        ads: 15000,        // الإعلانات: 15,000 نقطة يومياً
+                        offers: 15000,     // العروض: 15,000 نقطة يومياً
+                        tasks: 5000,       // المهام: 5,000 نقطة يومياً
+                        wheel: 3000        // دولاب الحظ: 3,000 نقطة يومياً
+                    }
+                };
+                
+                // تحديث تحديات 5 أيام (33,000 × 5 = 165,000 نقطة)
+                this.fiveDaysChallenge = {
+                    totalGoal: 165000,             // 16.5 دولار في 5 أيام
+                    dailyGoal: 33000,              // 3.3 دولار يومياً = 33,000 نقطة
+                    currentDay: 1,
+                    days: [
+                        { day: 1, pointsEarned: 0, completed: false, date: this.getTodayDate() },
+                        { day: 2, pointsEarned: 0, completed: false, date: null },
+                        { day: 3, pointsEarned: 0, completed: false, date: null },
+                        { day: 4, pointsEarned: 0, completed: false, date: null },
+                        { day: 5, pointsEarned: 0, completed: false, date: null }
+                    ],
+                    totalEarned: 0
+                };
+                
+                // تحديث نظام المستويات
+                this.levelSystem = {
+                    currentLevel: 1,
+                    currentXP: 0,
+                    nextLevelXP: 10000,         // 1 دولار = 10,000 نقطة خبرة
+                    rewardsPerLevel: [
+                        { level: 2, reward: 10000, title: "المبتدئ" },      // 1 دولار
+                        { level: 3, reward: 15000, title: "المتوسط" },      // 1.5 دولار
+                        { level: 4, reward: 20000, title: "المحترف" },     // 2 دولار
+                        { level: 5, reward: 25000, title: "الخبير" },      // 2.5 دولار
+                        { level: 6, reward: 30000, title: "الأسطوري" }     // 3 دولار
+                    ]
+                };
+                
+                // ===== نظام الإعلانات المحدث =====
+                this.adMobAds = [
+                    {
+                        id: 'banner_ad',
+                        title: 'إعلان بانر',
+                        description: 'عرض إعلان ثابت في أسفل التطبيق',
+                        points: 500,           // 0.05 دولار
+                        type: 'banner',
+                        dailyLimit: 10,
+                        completedToday: 0,
+                        icon: 'fa-rectangle-ad',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    },
+                    {
+                        id: 'interstitial_ad',
+                        title: 'إعلان كامل الشاشة',
+                        description: 'إعلان يظهر بين صفحات التطبيق',
+                        points: 1000,          // 0.1 دولار
+                        type: 'interstitial',
+                        dailyLimit: 5,
+                        completedToday: 0,
+                        icon: 'fa-expand',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    },
+                    {
+                        id: 'rewarded_video',
+                        title: 'فيديو مكافئ',
+                        description: 'شاهد فيديو إعلاني بالكامل واحصل على مكافأة',
+                        points: 2500,          // 0.25 دولار
+                        type: 'rewarded',
+                        dailyLimit: 3,
+                        completedToday: 0,
+                        icon: 'fa-video',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    },
+                    {
+                        id: 'short_video_ad',
+                        title: 'فيديو قصير',
+                        description: '15 ثانية فقط لمكافأة سريعة',
+                        points: 750,           // 0.075 دولار
+                        type: 'short_video',
+                        dailyLimit: 8,
+                        completedToday: 0,
+                        icon: 'fa-film',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    }
+                ];
+                
+                // ===== عروض CPAlead المحدثة =====
+                this.cpaleadOffers = [
+                    {
+                        id: 'install_game1',
+                        title: 'حمل اللعبة X',
+                        description: 'حمل اللعبة وافتحها لمدة دقيقة واحدة',
+                        points: 5000,         // 0.5 دولار
+                        type: 'install',
+                        difficulty: 'medium',
+                        icon: 'fa-gamepad',
+                        estimatedTime: '3 دقائق',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    },
+                    {
+                        id: 'install_app1',
+                        title: 'حمل تطبيق Y',
+                        description: 'حمل التطبيق وسجل حساب جديد',
+                        points: 7500,         // 0.75 دولار
+                        type: 'install',
+                        difficulty: 'hard',
+                        icon: 'fa-mobile-alt',
+                        estimatedTime: '5 دقائق',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    },
+                    {
+                        id: 'survey1',
+                        title: 'استبيان رأي',
+                        description: 'أجب على 10 أسئلة سريعة',
+                        points: 3000,          // 0.3 دولار
+                        type: 'survey',
+                        difficulty: 'easy',
+                        icon: 'fa-clipboard-check',
+                        estimatedTime: '2 دقائق',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    },
+                    {
+                        id: 'quiz1',
+                        title: 'اختبار ترفيهي',
+                        description: 'اختبار معلومات عامة (5 أسئلة)',
+                        points: 2000,          // 0.2 دولار
+                        type: 'quiz',
+                        difficulty: 'easy',
+                        icon: 'fa-brain',
+                        estimatedTime: '1 دقيقة',
+                        categoryPoints: 0,
+                        categoryLimit: 15000
+                    }
+                ];
+                
+                // ===== المهام اليومية المحدثة =====
+                this.dailyTasks = [
+                    { 
+                        id: 'daily_login',
+                        title: 'تسجيل الدخول اليومي',
+                        description: 'سجل دخولك اليوم لتحصل على مكافأة',
+                        points: 2000,          // 0.2 دولار
+                        completed: false,
+                        progress: 0,
+                        maxProgress: 1,
+                        icon: 'fa-calendar-day',
+                        type: 'instant',
+                        categoryPoints: 0,
+                        categoryLimit: 5000
+                    },
+                    { 
+                        id: 'watch_5_ads',
+                        title: 'شاهد 5 إعلانات',
+                        description: 'شاهد 5 إعلانات من أي نوع',
+                        points: 3000,         // 0.3 دولار
+                        completed: false,
+                        progress: 0,
+                        maxProgress: 5,
+                        icon: 'fa-eye',
+                        type: 'ad_watch',
+                        categoryPoints: 0,
+                        categoryLimit: 5000
+                    },
+                    { 
+                        id: 'complete_offer',
+                        title: 'أكمل عرضاً واحداً',
+                        description: 'أكمل أي عرض من العروض الكبيرة',
+                        points: 4000,         // 0.4 دولار
+                        completed: false,
+                        progress: 0,
+                        maxProgress: 1,
+                        icon: 'fa-trophy',
+                        type: 'offer',
+                        categoryPoints: 0,
+                        categoryLimit: 5000
+                    }
+                ];
+                
+                // ===== جوائز Free Fire المحدثة =====
+                this.fireRewards = [
+                    {
+                        id: 'fire_minimum',
+                        title: 'جائزة Free Fire الأساسية',
+                        diamonds: 260,
+                        pointsCost: 100000,     // 10 دولار
+                        features: [
+                            '260 ماسة في Free Fire',
+                            'سلاح UC واحد',
+                            '2 بطاقات إحياء',
+                            'تنشيط فوري للحساب'
+                        ],
+                        badge: 'الحد الأدنى'
+                    },
+                    {
+                        id: 'fire_pro',
+                        title: 'مجموعة المقاتل المحترف',
+                        diamonds: 520,
+                        pointsCost: 150000,     // 15 دولار
+                        features: [
+                            '520 ماسة في Free Fire',
+                            'سلاح نادر (UC)',
+                            'بطاقة موسمية 30 يوم',
+                            'شارة Elite Pass حصرية'
+                        ],
+                        badge: 'الأفضل مبيعاً'
+                    }
+                ];
+                
+                // ===== بطاقات الهدايا المحدثة =====
+                this.giftCards = [
+                    {
+                        id: 'paypal',
+                        name: 'PayPal',
+                        icon: 'fab fa-paypal',
+                        pointsCost: 100000,     // 10 دولار
+                        value: '$10',
+                        color: 'paypal'
+                    },
+                    {
+                        id: 'amazon',
+                        name: 'Amazon',
+                        icon: 'fab fa-amazon',
+                        pointsCost: 100000,     // 10 دولار
+                        value: '$10 هدية',
+                        color: 'amazon'
+                    }
+                ];
+                
+                // ===== دولاب الحظ المحدث =====
+                this.wheelPrizes = [2000, 3000, 4000, 1000, 5000, 6000];
+                this.wheelSpunToday = false;
+                
+                // ===== نظام تتبع النقاط اليومية =====
+                this.dailyTracking = {
+                    totalEarnedToday: 0,
+                    earnedFromAds: 0,
+                    earnedFromOffers: 0,
+                    earnedFromTasks: 0,
+                    earnedFromWheel: 0,
+                    lastUpdate: this.getTodayDate()
+                };
+                
+                this.leaderboard = [];
+                
+                this.init();
+            }
+
+            // ===== دوال مساعدة =====
+            getTodayDate() {
+                return new Date().toISOString().split('T')[0];
+            }
+
+            formatPoints(points) {
+                return points.toLocaleString();
+            }
+
+            pointsToDollars(points) {
+                return points / this.pointSystem.pointsPerDollar;
+            }
+
+            formatDollars(points) {
+                const dollars = this.pointsToDollars(points);
+                return dollars.toFixed(2);
+            }
+
+            // ===== نظام التطبيق =====
+            init() {
+                // إضافة زر تخطي التحميل
+                document.getElementById('skip-loading').addEventListener('click', () => {
+                    this.skipLoading();
+                });
+                
+                // إضافة زر الدخول التجريبي
+                document.getElementById('demo-login').addEventListener('click', () => {
+                    this.handleDemoLogin();
+                });
+                
+                if (firebaseInitialized) {
+                    this.setupAuthListeners();
+                } else {
+                    // إذا فشل Firebase، استخدم وضع التجريبي
+                    console.log("Using demo mode");
+                    setTimeout(() => {
+                        this.skipLoading();
+                    }, 2000);
+                }
+                
+                this.setupEventListeners();
+                this.startDailyTimer();
+                
+                // إخفاء شاشة التحميل بعد 3 ثواني تلقائياً
+                setTimeout(() => {
+                    if (document.getElementById('loading-screen').classList.contains('hidden') === false) {
+                        this.skipLoading();
+                    }
+                }, 3000);
+            }
+
+            skipLoading() {
+                document.getElementById('loading-screen').classList.add('hidden');
+                if (!this.currentUser && !this.isDemoMode) {
+                    this.showAuthPage();
+                }
+            }
+
+            handleDemoLogin() {
+                this.isDemoMode = true;
+                this.currentUser = { 
+                    uid: 'demo-user-' + Date.now(),
+                    email: 'demo@rewardify.com',
+                    displayName: 'مستخدم تجريبي'
+                };
+                
+                this.createDemoUserData();
+                this.showAppPage();
+                this.loadPage('dashboard');
+                this.showToast('مرحباً بك في النسخة التجريبية!');
+            }
+
+            async createDemoUserData() {
+                const referralCode = 'RWD-DEMO-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+                
+                this.userData = {
+                    uid: this.currentUser.uid,
+                    email: this.currentUser.email,
+                    name: this.currentUser.displayName,
+                    points: this.pointSystem.registrationBonus,
+                    level: 1,
+                    streak: 1,
+                    referralCode: referralCode,
+                    totalEarned: this.pointSystem.registrationBonus,
+                    totalWithdrawn: 0,
+                    dailyPoints: this.pointSystem.registrationBonus,
+                    lastLogin: new Date().toISOString(),
+                    lastUpdate: this.getTodayDate(),
+                    firePoints: 0,
+                    claimedRewards: [],
+                    claimedGiftCards: [],
+                    fireGameId: '',
+                    notifications: true,
+                    theme: 'light',
+                    createdAt: new Date().toISOString(),
+                    fiveDaysChallenge: this.fiveDaysChallenge,
+                    levelSystem: this.levelSystem,
+                    adMobAds: this.adMobAds,
+                    cpaleadOffers: this.cpaleadOffers,
+                    dailyTasks: this.dailyTasks,
+                    wheelSpunToday: false,
+                    totalAdsWatched: 0,
+                    totalOffersCompleted: 0,
+                    marketplaceItems: [],
+                    pointsSystem: this.pointSystem,
+                    dailyTracking: this.dailyTracking
+                };
+                
+                this.updateUI();
+            }
+
+            setupAuthListeners() {
+                if (!firebaseInitialized) return;
+                
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        this.handleUserLogin(user);
+                    } else {
+                        this.showAuthPage();
+                    }
+                });
+            }
+
+            async handleUserLogin(user) {
+                this.currentUser = user;
+                this.isDemoMode = false;
+                
+                await this.loadUserData();
+                this.showAppPage();
+                this.loadPage('dashboard');
+                
+                document.getElementById('loading-screen').classList.add('hidden');
+            }
+
+            async loadUserData() {
+                if (this.isDemoMode) return;
+                
+                try {
+                    const userRef = db.collection('users').doc(this.currentUser.uid);
+                    const doc = await userRef.get();
+                    
+                    if (doc.exists) {
+                        this.userData = doc.data();
+                        
+                        if (this.userData.lastUpdate !== this.getTodayDate()) {
+                            this.resetDailyData();
+                        }
+                        
+                        if (this.userData.dailyTracking) {
+                            this.dailyTracking = this.userData.dailyTracking;
+                        }
+                        
+                    } else {
+                        await this.createNewUserData();
+                    }
+                    
+                    this.updateUI();
+                } catch (error) {
+                    console.error('خطأ في تحميل بيانات المستخدم:', error);
+                    await this.createNewUserData();
+                }
+            }
+
+            async createNewUserData() {
+                if (this.isDemoMode) return;
+                
+                const referralCode = this.generateReferralCode();
+                
+                this.userData = {
+                    uid: this.currentUser.uid,
+                    email: this.currentUser.email,
+                    name: this.currentUser.displayName || this.currentUser.email.split('@')[0],
+                    points: this.pointSystem.registrationBonus,
+                    level: 1,
+                    streak: 1,
+                    referralCode: referralCode,
+                    totalEarned: this.pointSystem.registrationBonus,
+                    totalWithdrawn: 0,
+                    dailyPoints: this.pointSystem.registrationBonus,
+                    lastLogin: new Date().toISOString(),
+                    lastUpdate: this.getTodayDate(),
+                    firePoints: 0,
+                    claimedRewards: [],
+                    claimedGiftCards: [],
+                    fireGameId: '',
+                    notifications: true,
+                    theme: 'light',
+                    createdAt: new Date().toISOString(),
+                    fiveDaysChallenge: this.fiveDaysChallenge,
+                    levelSystem: this.levelSystem,
+                    adMobAds: this.adMobAds,
+                    cpaleadOffers: this.cpaleadOffers,
+                    dailyTasks: this.dailyTasks,
+                    wheelSpunToday: false,
+                    totalAdsWatched: 0,
+                    totalOffersCompleted: 0,
+                    marketplaceItems: [],
+                    pointsSystem: this.pointSystem,
+                    dailyTracking: this.dailyTracking
+                };
+                
+                try {
+                    await db.collection('users').doc(this.currentUser.uid).set(this.userData);
+                    this.showToast(`🎉 مرحباً بك! حصلت على ${this.formatPoints(this.pointSystem.registrationBonus)} نقطة مكافأة التسجيل`);
+                } catch (error) {
+                    console.error('خطأ في إنشاء بيانات المستخدم:', error);
+                }
+            }
+
+            generateReferralCode() {
+                return 'RWD-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            }
+
+            showAuthPage() {
+                document.getElementById('auth-container').classList.remove('hidden');
+                document.getElementById('app-container').classList.add('hidden');
+                document.getElementById('loading-screen').classList.add('hidden');
+            }
+
+            showAppPage() {
+                document.getElementById('auth-container').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+            }
+
+            setupEventListeners() {
+                // زر القائمة
+                document.getElementById('menu-btn')?.addEventListener('click', () => {
+                    document.getElementById('side-nav').classList.add('active');
+                });
+
+                // إغلاق القائمة
+                document.getElementById('close-nav')?.addEventListener('click', () => {
+                    document.getElementById('side-nav').classList.remove('active');
+                });
+
+                // الروابط في القائمة
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = e.target.closest('.nav-link').dataset.page;
+                        this.loadPage(page);
+                        document.getElementById('side-nav').classList.remove('active');
+                        
+                        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                        e.target.closest('.nav-link').classList.add('active');
+                    });
+                });
+
+                // تسجيل الخروج
+                document.getElementById('logout-btn')?.addEventListener('click', () => {
+                    this.logout();
+                });
+
+                // نسخ كود الإحالة
+                document.getElementById('copy-referral')?.addEventListener('click', () => {
+                    this.copyReferralCode();
+                });
+
+                // أحداث التسجيل والدخول
+                this.setupAuthEvents();
+            }
+
+            setupAuthEvents() {
+                // تبديل التبويبات
+                document.getElementById('login-tab')?.addEventListener('click', () => {
+                    document.getElementById('login-tab').classList.add('active');
+                    document.getElementById('register-tab').classList.remove('active');
+                    document.getElementById('login-form').classList.add('active');
+                    document.getElementById('register-form').classList.remove('active');
+                    document.getElementById('error-message').classList.remove('show');
+                });
+
+                document.getElementById('register-tab')?.addEventListener('click', () => {
+                    document.getElementById('register-tab').classList.add('active');
+                    document.getElementById('login-tab').classList.remove('active');
+                    document.getElementById('register-form').classList.add('active');
+                    document.getElementById('login-form').classList.remove('active');
+                    document.getElementById('error-message').classList.remove('show');
+                });
+
+                // تسجيل الدخول
+                document.getElementById('login-form')?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('login-email').value;
+                    const password = document.getElementById('login-password').value;
+                    
+                    await this.signInWithEmail(email, password);
+                });
+
+                // إنشاء حساب
+                document.getElementById('register-form')?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const name = document.getElementById('register-name').value;
+                    const email = document.getElementById('register-email').value;
+                    const password = document.getElementById('register-password').value;
+                    const confirmPassword = document.getElementById('register-confirm-password').value;
+                    
+                    if (password !== confirmPassword) {
+                        this.showError('كلمات المرور غير متطابقة');
+                        return;
+                    }
+                    
+                    if (password.length < 6) {
+                        this.showError('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+                        return;
+                    }
+                    
+                    if (firebaseInitialized) {
+                        await this.createUserWithEmail(email, password, name);
+                    } else {
+                        this.handleLocalRegister(name, email, password);
+                    }
+                });
+
+                // تسجيل الدخول بـ Google
+                document.getElementById('google-login')?.addEventListener('click', async () => {
+                    if (firebaseInitialized) {
+                        await this.signInWithGoogle();
+                    } else {
+                        this.showError('ميزة Google غير متاحة في الوضع التجريبي');
+                    }
+                });
+            }
+
+            async signInWithEmail(email, password) {
+                try {
+                    document.getElementById('loading-text').textContent = 'جاري تسجيل الدخول...';
+                    document.getElementById('loading-screen').classList.remove('hidden');
+                    
+                    if (firebaseInitialized) {
+                        await auth.signInWithEmailAndPassword(email, password);
+                        this.showToast('تم تسجيل الدخول بنجاح!');
+                    } else {
+                        setTimeout(() => {
+                            this.currentUser = { 
+                                uid: 'local-user-' + Date.now(),
+                                email: email,
+                                displayName: email.split('@')[0]
+                            };
+                            this.isDemoMode = false;
+                            this.createDemoUserData();
+                            this.showAppPage();
+                            this.showToast('تم تسجيل الدخول بنجاح!');
+                        }, 1000);
+                    }
+                } catch (error) {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    this.handleAuthError(error);
+                }
+            }
+
+            async createUserWithEmail(email, password, name) {
+                try {
+                    document.getElementById('loading-text').textContent = 'جاري إنشاء الحساب...';
+                    document.getElementById('loading-screen').classList.remove('hidden');
+                    
+                    if (firebaseInitialized) {
+                        const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                        await userCredential.user.updateProfile({
+                            displayName: name
+                        });
+                        this.showToast('تم إنشاء الحساب بنجاح!');
+                    } else {
+                        setTimeout(() => {
+                            this.currentUser = { 
+                                uid: 'local-user-' + Date.now(),
+                                email: email,
+                                displayName: name
+                            };
+                            this.isDemoMode = false;
+                            this.createDemoUserData();
+                            this.showAppPage();
+                            this.showToast('تم إنشاء الحساب بنجاح!');
+                        }, 1000);
+                    }
+                } catch (error) {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    this.handleAuthError(error);
+                }
+            }
+
+            handleLocalRegister(name, email, password) {
+                document.getElementById('loading-text').textContent = 'جاري إنشاء الحساب...';
+                document.getElementById('loading-screen').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    this.currentUser = { 
+                        uid: 'local-user-' + Date.now(),
+                        email: email,
+                        displayName: name
+                    };
+                    this.isDemoMode = false;
+                    this.createDemoUserData();
+                    this.showAppPage();
+                    this.showToast('تم إنشاء الحساب بنجاح!');
+                    document.getElementById('loading-screen').classList.add('hidden');
+                }, 1000);
+            }
+
+            async signInWithGoogle() {
+                try {
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    provider.addScope('profile');
+                    provider.addScope('email');
+                    
+                    document.getElementById('loading-text').textContent = 'جاري الاتصال بـ Google...';
+                    document.getElementById('loading-screen').classList.remove('hidden');
+                    
+                    await auth.signInWithPopup(provider);
+                    this.showToast('تم تسجيل الدخول بـ Google بنجاح!');
+                } catch (error) {
+                    document.getElementById('loading-screen').classList.add('hidden');
+                    this.handleAuthError(error);
+                }
+            }
+
+            handleAuthError(error) {
+                let errorMessage = 'حدث خطأ غير معروف';
+                
+                switch(error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = 'البريد الإلكتروني مستخدم بالفعل';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'بريد إلكتروني غير صحيح';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = 'كلمة المرور ضعيفة جداً';
+                        break;
+                    case 'auth/user-not-found':
+                        errorMessage = 'المستخدم غير موجود';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessage = 'كلمة المرور غير صحيحة';
+                        break;
+                    case 'auth/too-many-requests':
+                        errorMessage = 'محاولات كثيرة جداً، حاول لاحقاً';
+                        break;
+                    case 'auth/popup-closed-by-user':
+                        errorMessage = 'تم إغلاق نافذة Google';
+                        break;
+                    default:
+                        errorMessage = error.message;
+                }
+                
+                this.showError(errorMessage);
+            }
+
+            showError(message) {
+                const errorDiv = document.getElementById('error-message');
+                if (errorDiv) {
+                    errorDiv.textContent = message;
+                    errorDiv.classList.add('show');
+                    
+                    setTimeout(() => {
+                        errorDiv.classList.remove('show');
+                    }, 5000);
+                }
+            }
+
+            async logout() {
+                if (firebaseInitialized && !this.isDemoMode) {
+                    try {
+                        await auth.signOut();
+                    } catch (error) {
+                        console.error('خطأ في تسجيل الخروج:', error);
+                    }
+                }
+                
+                this.currentUser = null;
+                this.userData = null;
+                this.isDemoMode = false;
+                
+                document.getElementById('login-email').value = '';
+                document.getElementById('login-password').value = '';
+                document.getElementById('register-name').value = '';
+                document.getElementById('register-email').value = '';
+                document.getElementById('register-password').value = '';
+                document.getElementById('register-confirm-password').value = '';
+                
+                this.showToast('تم تسجيل الخروج بنجاح');
+                setTimeout(() => {
+                    this.showAuthPage();
+                }, 500);
+            }
+
+            async saveUserData() {
+                if (this.isDemoMode || !this.currentUser || !this.userData) return;
+                
+                try {
+                    await db.collection('users').doc(this.currentUser.uid).set({
+                        ...this.userData,
+                        fiveDaysChallenge: this.fiveDaysChallenge,
+                        levelSystem: this.levelSystem,
+                        adMobAds: this.adMobAds,
+                        cpaleadOffers: this.cpaleadOffers,
+                        dailyTasks: this.dailyTasks,
+                        wheelSpunToday: this.wheelSpunToday,
+                        lastUpdate: new Date().toISOString(),
+                        dailyTracking: this.dailyTracking
+                    }, { merge: true });
+                } catch (error) {
+                    console.error('خطأ في حفظ البيانات:', error);
+                }
+            }
+
+            startDailyTimer() {
+                this.updateBonusTimer();
+                setInterval(() => this.updateBonusTimer(), 1000);
+                
+                setInterval(() => {
+                    this.checkDayReset();
+                }, 60000);
+            }
+
+            updateBonusTimer() {
+                const timerElement = document.getElementById('bonus-timer');
+                if (!timerElement) return;
+                
+                const now = new Date();
+                const tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(0, 0, 0, 0);
+                
+                const diff = tomorrow - now;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                timerElement.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            checkDayReset() {
+                const now = new Date();
+                const currentDate = this.getTodayDate();
+                const lastLogin = this.userData?.lastLogin?.split('T')[0];
+                
+                if (lastLogin && lastLogin !== currentDate) {
+                    this.resetDailyData();
+                    this.userData.lastLogin = new Date().toISOString();
+                    this.userData.lastUpdate = currentDate;
+                    this.userData.dailyPoints = 0;
+                    this.wheelSpunToday = false;
+                    this.showToast('🌅 يوم جديد! تم تجديد جميع المهام والإعلانات');
+                    this.updateUI();
+                    this.saveUserData();
+                }
+            }
+
+            resetDailyData() {
+                this.adMobAds.forEach(ad => {
+                    ad.completedToday = 0;
+                    ad.categoryPoints = 0;
+                });
+                
+                this.cpaleadOffers.forEach(offer => {
+                    offer.categoryPoints = 0;
+                });
+                
+                this.dailyTasks.forEach(task => {
+                    if (task.type !== 'daily_login') {
+                        task.completed = false;
+                        task.progress = 0;
+                    }
+                    task.categoryPoints = 0;
+                });
+                
+                this.dailyTracking = {
+                    totalEarnedToday: 0,
+                    earnedFromAds: 0,
+                    earnedFromOffers: 0,
+                    earnedFromTasks: 0,
+                    earnedFromWheel: 0,
+                    lastUpdate: this.getTodayDate()
+                };
+                
+                this.updateChallengeDay();
+                this.updateDailyLimitUI();
+            }
+
+            updateChallengeDay() {
+                const today = this.getTodayDate();
+                const lastDay = this.fiveDaysChallenge.days[this.fiveDaysChallenge.currentDay - 1];
+                
+                if (lastDay && lastDay.completed && lastDay.date !== today) {
+                    if (this.fiveDaysChallenge.currentDay < 5) {
+                        this.fiveDaysChallenge.currentDay++;
+                        const currentDay = this.fiveDaysChallenge.days[this.fiveDaysChallenge.currentDay - 1];
+                        currentDay.date = today;
+                        this.showToast(`🎉 بدأ اليوم ${this.fiveDaysChallenge.currentDay} من التحدي!`);
+                    }
+                }
+            }
+
+            async loadLeaderboard() {
+                if (this.isDemoMode) {
+                    this.leaderboard = [
+                        { name: 'المتصدر الأول', points: 250000 },
+                        { name: 'المتصدر الثاني', points: 180000 },
+                        { name: 'المتصدر الثالث', points: 150000 }
+                    ];
+                    return;
+                }
+                
+                try {
+                    const snapshot = await db.collection('users')
+                        .orderBy('points', 'desc')
+                        .limit(10)
+                        .get();
+                    
+                    this.leaderboard = [];
+                    snapshot.forEach(doc => {
+                        this.leaderboard.push(doc.data());
+                    });
+                } catch (error) {
+                    console.error('خطأ في تحميل لوحة المتصدرين:', error);
+                    this.leaderboard = [
+                        { name: 'مستخدم 1', points: 50000 },
+                        { name: 'مستخدم 2', points: 45000 },
+                        { name: 'مستخدم 3', points: 40000 }
+                    ];
+                }
+            }
+
+            // ===== تحميل الصفحات =====
+            loadPage(page) {
+                this.currentPage = page;
+                const contentDiv = document.getElementById('page-content');
+                
+                switch(page) {
+                    case 'dashboard':
+                        contentDiv.innerHTML = this.getDashboardHTML();
+                        this.setupDashboardEvents();
+                        break;
+                    case 'ads':
+                        contentDiv.innerHTML = this.getAdsHTML();
+                        this.setupAdsEvents();
+                        break;
+                    case 'offerwall':
+                        contentDiv.innerHTML = this.getOfferwallHTML();
+                        this.setupOfferwallEvents();
+                        break;
+                    case 'daily-wheel':
+                        contentDiv.innerHTML = this.getDailyWheelHTML();
+                        this.setupWheelEvents();
+                        break;
+                    case 'daily-tasks':
+                        contentDiv.innerHTML = this.getDailyTasksHTML();
+                        this.setupTasksEvents();
+                        break;
+                    case 'five-days':
+                        contentDiv.innerHTML = this.getFiveDaysHTML();
+                        this.setupFiveDaysEvents();
+                        break;
+                    case 'fire-rewards':
+                        contentDiv.innerHTML = this.getFireRewardsHTML();
+                        this.setupFireRewardsEvents();
+                        break;
+                    case 'leaderboard':
+                        contentDiv.innerHTML = this.getLeaderboardHTML();
+                        this.loadLeaderboard();
+                        break;
+                    case 'marketplace':
+                        contentDiv.innerHTML = this.getMarketplaceHTML();
+                        this.setupMarketplaceEvents();
+                        break;
+                    case 'withdraw':
+                        contentDiv.innerHTML = this.getWithdrawHTML();
+                        this.setupWithdrawEvents();
+                        break;
+                    case 'profile':
+                        contentDiv.innerHTML = this.getProfileHTML();
+                        this.setupProfileEvents();
+                        break;
+                    default:
+                        contentDiv.innerHTML = this.getDashboardHTML();
+                }
+            }
+
+            // ===== واجهات الصفحات =====
+            getDashboardHTML() {
+                const currentDay = this.fiveDaysChallenge.days[this.fiveDaysChallenge.currentDay - 1];
+                const todayPoints = this.dailyTracking.totalEarnedToday;
+                const remainingPoints = Math.max(0, this.pointSystem.dailyLimit - todayPoints);
+                const totalPoints = this.userData?.points || 0;
+                const dollarValue = this.formatDollars(totalPoints);
+                const xpPercentage = (this.levelSystem.currentXP / this.levelSystem.nextLevelXP) * 100;
+                
+                return `
+                    <div class="welcome-section">
+                        <h1>🎯 نظام 100,000 نقطة = 10 دولار!</h1>
+                        <p>مرحباً ${this.userData?.name || 'عزيزي'}، اكسب نقاط من الإعلانات والعروض</p>
+                        <div class="points-converter">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>نظام التحويل: كل 10,000 نقطة = 1 دولار</span>
+                            <div class="dollar-equivalent">
+                                <i class="fas fa-coins"></i> ${this.formatPoints(totalPoints)} نقطة = 
+                                <i class="fas fa-dollar-sign"></i> ${dollarValue}
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-large" id="start-earning">
+                            <i class="fas fa-play"></i> ابدأ الربح الآن
+                        </button>
+                    </div>
+                    
+                    <div class="daily-limit-card">
+                        <h3><i class="fas fa-chart-line"></i> الحد اليومي: 33,000 نقطة (3.3 دولار)</h3>
+                        <div class="limit-progress">
+                            <span>${this.formatPoints(todayPoints)}</span>
+                            <div class="limit-bar">
+                                <div class="limit-fill" style="width: ${(todayPoints / this.pointSystem.dailyLimit) * 100}%"></div>
+                            </div>
+                            <span class="limit-text">${this.formatPoints(remainingPoints)} متبقية</span>
+                        </div>
+                        <p style="margin-top: 0.5rem; font-size: 0.9rem;">
+                            <i class="fas fa-info-circle"></i> الحدود: إعلانات (15K) | عروض (15K) | مهام (5K)
+                        </p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-bullseye"></i> الحدود اليومية</h3>
+                        </div>
+                        <div class="limits-grid">
+                            <div class="limit-item">
+                                <h4>📱 الإعلانات</h4>
+                                <div class="limit-points">15,000 نقطة</div>
+                                <p>حد يومي للإعلانات</p>
+                            </div>
+                            <div class="limit-item">
+                                <h4>🎁 العروض</h4>
+                                <div class="limit-points">15,000 نقطة</div>
+                                <p>حد يومي للعروض</p>
+                            </div>
+                            <div class="limit-item">
+                                <h4>✅ المهام</h4>
+                                <div class="limit-points">5,000 نقطة</div>
+                                <p>حد يومي للمهام</p>
+                            </div>
+                            <div class="limit-item">
+                                <h4>🎡 دولاب الحظ</h4>
+                                <div class="limit-points">3,000 نقطة</div>
+                                <p>حد يومي للدولاب</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="level-container">
+                        <div class="level-progress">
+                            <div class="level-badge">
+                                ${this.levelSystem.currentLevel}
+                            </div>
+                            <div class="level-info">
+                                <div class="level-text">المستوى ${this.levelSystem.currentLevel}</div>
+                                <div class="task-progress">
+                                    <div class="task-progress-bar" style="width: ${xpPercentage}%"></div>
+                                </div>
+                                <div style="font-size: 0.9rem; color: var(--gray);">
+                                    ${this.formatPoints(this.levelSystem.currentXP)}/${this.formatPoints(this.levelSystem.nextLevelXP)} خبرة
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="five-days-progress">
+                        <div class="progress-title">
+                            <i class="fas fa-trophy"></i>
+                            <h3>تحدي ${this.formatPoints(this.fiveDaysChallenge.totalGoal)} نقطة في 5 أيام</h3>
+                        </div>
+                        
+                        <div class="days-progress">
+                            ${this.fiveDaysChallenge.days.map((day, index) => `
+                                <div class="day-circle ${day.completed ? 'completed' : this.fiveDaysChallenge.currentDay === day.day ? 'active' : ''}">
+                                    <div class="day-number">${day.day}</div>
+                                    <div class="day-points">${this.formatPoints(day.pointsEarned)}/${this.formatPoints(this.fiveDaysChallenge.dailyGoal)}</div>
+                                </div>
+                                ${index < 4 ? `
+                                    <div class="progress-line ${day.completed ? 'completed' : ''}"></div>
+                                ` : ''}
+                            `).join('')}
+                        </div>
+                        
+                        <div class="total-points-goal">
+                            ${this.formatPoints(this.fiveDaysChallenge.totalEarned)}/${this.formatPoints(this.fiveDaysChallenge.totalGoal)} نقطة
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-pie"></i> توزيع النقاط اليومية</h3>
+                            <span class="text-primary">${this.formatPoints(todayPoints)}/33,000</span>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>الإعلانات:</span>
+                                <span>${this.formatPoints(this.dailyTracking.earnedFromAds)}/15,000</span>
+                            </div>
+                            <div class="task-progress" style="margin-bottom: 1rem;">
+                                <div class="task-progress-bar" style="width: ${(this.dailyTracking.earnedFromAds / 15000) * 100}%"></div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>العروض:</span>
+                                <span>${this.formatPoints(this.dailyTracking.earnedFromOffers)}/15,000</span>
+                            </div>
+                            <div class="task-progress" style="margin-bottom: 1rem;">
+                                <div class="task-progress-bar" style="width: ${(this.dailyTracking.earnedFromOffers / 15000) * 100}%"></div>
+                            </div>
+                            
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                <span>المهام:</span>
+                                <span>${this.formatPoints(this.dailyTracking.earnedFromTasks)}/5,000</span>
+                            </div>
+                            <div class="task-progress">
+                                <div class="task-progress-bar" style="width: ${(this.dailyTracking.earnedFromTasks / 5000) * 100}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-bolt"></i> أسرع طريقة للربح</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <p>💰 <strong>كيفية جمع 33,000 نقطة (3.3 دولار) يومياً:</strong></p>
+                            <ol style="padding-right: 1.5rem; margin-top: 1rem;">
+                                <li>شاهد جميع الإعلانات (15,000 نقطة = 1.5 دولار)</li>
+                                <li>أكمل 2-3 عروض (15,000 نقطة = 1.5 دولار)</li>
+                                <li>أكمل المهام اليومية (5,000 نقطة = 0.5 دولار)</li>
+                                <li>ادر دولاب اليوم (حتى 6,000 نقطة إضافية)</li>
+                            </ol>
+                            <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
+                                <button class="btn btn-ad" data-page="ads">
+                                    <i class="fas fa-ad"></i> الإعلانات
+                                </button>
+                                <button class="btn btn-offer" data-page="offerwall">
+                                    <i class="fas fa-gift"></i> العروض الكبيرة
+                                </button>
+                                <button class="btn btn-fire" data-page="fire-rewards">
+                                    <i class="fas fa-fire"></i> جوائز Free Fire
+                                </button>
+                                <button class="btn btn-cash" data-page="withdraw">
+                                    <i class="fas fa-dollar-sign"></i> السحب النقدي
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getAdsHTML() {
+                const earnedToday = this.dailyTracking.earnedFromAds;
+                const remainingToday = Math.max(0, this.pointSystem.maxDailyFromAds - earnedToday);
+                
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-ad ad-title-style"></i> <span class="ad-title-style">الإعلانات</span></h1>
+                        <p>شاهد إعلانات واكسب نقاط سريعة!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>الحد اليومي: ${this.formatPoints(remainingToday)}/${this.formatPoints(this.pointSystem.maxDailyFromAds)} نقطة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="daily-limit-card">
+                        <h3><i class="fas fa-ad"></i> إعلانات اليوم: ${this.formatPoints(earnedToday)}/15,000 نقطة</h3>
+                        <div class="limit-progress">
+                            <span>${this.formatPoints(earnedToday)}</span>
+                            <div class="limit-bar">
+                                <div class="limit-fill" style="width: ${(earnedToday / this.pointSystem.maxDailyFromAds) * 100}%"></div>
+                            </div>
+                            <span class="limit-text">${this.formatPoints(remainingToday)} متبقية</span>
+                        </div>
+                    </div>
+                    
+                    <h2 class="section-title"><i class="fas fa-video"></i> إعلانات AdMob</h2>
+                    <div class="ads-container">
+                        ${this.adMobAds.map(ad => {
+                            const canWatch = ad.completedToday < ad.dailyLimit;
+                            const remaining = ad.dailyLimit - ad.completedToday;
+                            const dollarValue = this.formatDollars(ad.points);
+                            const checkResult = this.canEarnPoints(ad.points, 'ads');
+                            const isDisabled = !canWatch || !checkResult.canEarn;
+                            
+                            return `
+                                <div class="ad-card">
+                                    <div class="ad-icon">
+                                        <i class="fas ${ad.icon}"></i>
+                                    </div>
+                                    <h3 class="ad-title">${ad.title}</h3>
+                                    <p class="ad-description">${ad.description}</p>
+                                    <div class="ad-reward">+${this.formatPoints(ad.points)} نقطة ($${dollarValue})</div>
+                                    <p style="color: var(--gray); font-size: 0.9rem; margin-bottom: 1rem;">
+                                        ${ad.completedToday}/${ad.dailyLimit} (${remaining} متبقية)
+                                    </p>
+                                    <button class="btn ${isDisabled ? '' : 'btn-ad'} btn-block" 
+                                            data-ad="${ad.id}"
+                                            ${isDisabled ? 'disabled' : ''}>
+                                        ${isDisabled ? 
+                                            (checkResult.canEarn ? 
+                                                '<i class="fas fa-check"></i> انتهى الحد اليومي' :
+                                                '<i class="fas fa-ban"></i> غير متاح') :
+                                            `<i class="fas fa-play"></i> شاهد الآن (+${this.formatPoints(ad.points)})`
+                                        }
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            getOfferwallHTML() {
+                const earnedToday = this.dailyTracking.earnedFromOffers;
+                const remainingToday = Math.max(0, this.pointSystem.maxDailyFromOffers - earnedToday);
+                
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-gift offer-title-style"></i> <span class="offer-title-style">العروض الكبيرة</span></h1>
+                        <p>أكمل عروض واكسب نقاط كبيرة!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>الحد اليومي: ${this.formatPoints(remainingToday)}/${this.formatPoints(this.pointSystem.maxDailyFromOffers)} نقطة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="daily-limit-card">
+                        <h3><i class="fas fa-gift"></i> عروض اليوم: ${this.formatPoints(earnedToday)}/15,000 نقطة</h3>
+                        <div class="limit-progress">
+                            <span>${this.formatPoints(earnedToday)}</span>
+                            <div class="limit-bar">
+                                <div class="limit-fill" style="width: ${(earnedToday / this.pointSystem.maxDailyFromOffers) * 100}%"></div>
+                            </div>
+                            <span class="limit-text">${this.formatPoints(remainingToday)} متبقية</span>
+                        </div>
+                    </div>
+                    
+                    <h2 class="section-title"><i class="fas fa-star"></i> عروض CPAlead</h2>
+                    <div class="offerwall-container">
+                        ${this.cpaleadOffers.map(offer => {
+                            const dollarValue = this.formatDollars(offer.points);
+                            const checkResult = this.canEarnPoints(offer.points, 'offers');
+                            const isDisabled = !checkResult.canEarn;
+                            
+                            return `
+                                <div class="offer-card">
+                                    <div class="offer-header">
+                                        <div class="offer-title">
+                                            <i class="fas ${offer.icon}"></i>
+                                            <span>${offer.title}</span>
+                                        </div>
+                                        <div class="offer-reward">+${this.formatPoints(offer.points)} نقطة</div>
+                                    </div>
+                                    <p style="color: var(--gray); margin-bottom: 1rem;">${offer.description}</p>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div class="offer-difficulty">
+                                            <i class="fas fa-clock"></i>
+                                            <span>${offer.estimatedTime}</span>
+                                            <span class="difficulty-badge ${'difficulty-' + offer.difficulty}">
+                                                ${offer.difficulty === 'easy' ? 'سهل' : offer.difficulty === 'medium' ? 'متوسط' : 'صعب'}
+                                            </span>
+                                        </div>
+                                        <span style="color: var(--primary); font-weight: 600;">$${dollarValue}</span>
+                                    </div>
+                                    <button class="btn ${isDisabled ? '' : 'btn-offer'} btn-block" 
+                                            data-offer="${offer.id}"
+                                            style="margin-top: 1rem;"
+                                            ${isDisabled ? 'disabled' : ''}>
+                                        ${isDisabled ? 
+                                            (checkResult.canEarn ? 
+                                                '<i class="fas fa-check"></i> انتهى الحد اليومي' :
+                                                '<i class="fas fa-ban"></i> غير متاح') :
+                                            `<i class="fas fa-play"></i> ابدأ الآن (+${this.formatPoints(offer.points)})`
+                                        }
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            getDailyWheelHTML() {
+                const earnedToday = this.dailyTracking.earnedFromWheel;
+                const remainingToday = Math.max(0, this.pointSystem.maxDailyFromWheel - earnedToday);
+                
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-sync-alt"></i> دولاب اليوم</h1>
+                        <p>ادر دولاب الحظ واكسب نقاط مجانية!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>الحد اليومي: ${this.formatPoints(remainingToday)}/${this.formatPoints(this.pointSystem.maxDailyFromWheel)} نقطة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="wheel-container">
+                        <div class="wheel-wrapper">
+                            <div class="wheel" id="wheel"></div>
+                            <div class="wheel-pointer">
+                                <i class="fas fa-caret-down" style="font-size: 2rem;"></i>
+                            </div>
+                            <div class="wheel-center">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="wheel-timer" id="wheel-timer">
+                            ${this.wheelSpunToday ? 'عودة غداً!' : 'لفة يومية مجانية متاحة!'}
+                        </div>
+                        
+                        <button class="spin-btn" id="spin-btn" ${this.wheelSpunToday ? 'disabled' : ''}>
+                            ${this.wheelSpunToday ? 'تم الدوران اليوم' : 'ادر الدولاب!'}
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-gifts"></i> الجوائز المحتملة</h3>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+                            ${this.wheelPrizes.map(prize => `
+                                <div style="text-align: center; flex: 1; min-width: 80px;">
+                                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: white; font-weight: bold;">
+                                        ${this.formatPoints(prize)}
+                                    </div>
+                                    <div style="margin-top: 5px; font-size: 0.9rem;">نقطة</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            getDailyTasksHTML() {
+                const earnedToday = this.dailyTracking.earnedFromTasks;
+                const remainingToday = Math.max(0, this.pointSystem.maxDailyFromTasks - earnedToday);
+                
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-tasks"></i> مهام اليوم</h1>
+                        <p>أكمل مهام يومية واكسب نقاط إضافية!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>الحد اليومي: ${this.formatPoints(remainingToday)}/${this.formatPoints(this.pointSystem.maxDailyFromTasks)} نقطة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="daily-tasks-container">
+                        ${this.dailyTasks.map(task => {
+                            const dollarValue = this.formatDollars(task.points);
+                            const checkResult = this.canEarnPoints(task.points, 'tasks');
+                            const isDisabled = task.completed || !checkResult.canEarn;
+                            const progressPercentage = (task.progress / task.maxProgress) * 100;
+                            
+                            return `
+                                <div class="daily-task-card ${task.completed ? 'completed' : ''}">
+                                    <div class="task-header">
+                                        <div class="task-title">
+                                            <i class="fas ${task.icon}"></i>
+                                            <span>${task.title}</span>
+                                        </div>
+                                        <div class="task-reward">+${this.formatPoints(task.points)}</div>
+                                    </div>
+                                    <p style="color: var(--gray); margin-bottom: 1rem;">${task.description}</p>
+                                    
+                                    ${task.type === 'ad_watch' || task.type === 'offer' ? `
+                                        <div style="margin-bottom: 1rem;">
+                                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                                <span style="font-size: 0.9rem;">التقدم</span>
+                                                <span style="font-size: 0.9rem; font-weight: 600;">${task.progress}/${task.maxProgress}</span>
+                                            </div>
+                                            <div class="task-progress">
+                                                <div class="task-progress-bar" style="width: ${progressPercentage}%"></div>
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                    
+                                    <button class="btn ${isDisabled ? '' : 'btn-primary'} btn-block" 
+                                            data-task="${task.id}"
+                                            ${isDisabled ? 'disabled' : ''}>
+                                        ${isDisabled ? 
+                                            (task.completed ? 
+                                                '<i class="fas fa-check-circle"></i> مكتمل' :
+                                                '<i class="fas fa-ban"></i> غير متاح') :
+                                            `<i class="fas fa-play"></i> ابدأ المهمة (+${this.formatPoints(task.points)})`
+                                        }
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            }
+
+            getFiveDaysHTML() {
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-calendar"></i> تحدي 5 أيام</h1>
+                        <p>اكسب 165,000 نقطة في 5 أيام واحصل على مكافآت إضافية!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>33,000 نقطة يومياً × 5 أيام = 165,000 نقطة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="five-days-progress">
+                        <div class="progress-title">
+                            <i class="fas fa-trophy"></i>
+                            <h3>تحدي ${this.formatPoints(this.fiveDaysChallenge.totalGoal)} نقطة في 5 أيام</h3>
+                        </div>
+                        
+                        <div class="days-progress">
+                            ${this.fiveDaysChallenge.days.map((day, index) => `
+                                <div class="day-circle ${day.completed ? 'completed' : this.fiveDaysChallenge.currentDay === day.day ? 'active' : ''}">
+                                    <div class="day-number">${day.day}</div>
+                                    <div class="day-points">${this.formatPoints(day.pointsEarned)}/${this.formatPoints(this.fiveDaysChallenge.dailyGoal)}</div>
+                                </div>
+                                ${index < 4 ? `
+                                    <div class="progress-line ${day.completed ? 'completed' : ''}"></div>
+                                ` : ''}
+                            `).join('')}
+                        </div>
+                        
+                        <div class="total-points-goal">
+                            ${this.formatPoints(this.fiveDaysChallenge.totalEarned)}/${this.formatPoints(this.fiveDaysChallenge.totalGoal)} نقطة
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-info-circle"></i> معلومات التحدي</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <p><strong>🎯 هدف التحدي:</strong> جمع 165,000 نقطة في 5 أيام</p>
+                            <p><strong>📅 اليوم الحالي:</strong> اليوم ${this.fiveDaysChallenge.currentDay}</p>
+                            <p><strong>💰 القيمة:</strong> 16.5 دولار (165,000 نقطة)</p>
+                            <p><strong>⏰ المدة:</strong> 5 أيام متتالية</p>
+                            
+                            <div style="margin-top: 1.5rem; padding: 1rem; background: var(--gray-light); border-radius: var(--border-radius);">
+                                <h4 style="margin-bottom: 0.5rem;">🎁 مكافأة الإكمال:</h4>
+                                <ul style="padding-right: 1.5rem;">
+                                    <li>+10,000 نقطة إضافية</li>
+                                    <li>لفات مجانية إضافية على الدولاب</li>
+                                    <li>زيادة الحدود اليومية 10%</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getFireRewardsHTML() {
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title fire-title"><i class="fas fa-fire"></i> جوائز Free Fire</h1>
+                        <p>استبدل نقاطك بماس Free Fire حقيقي!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>100,000 نقطة = 260 ماسة | 150,000 نقطة = 520 ماسة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="fire-rewards-container">
+                        ${this.fireRewards.map(reward => {
+                            const canClaim = (this.userData?.points || 0) >= reward.pointsCost;
+                            
+                            return `
+                                <div class="fire-reward-card">
+                                    <div class="fire-reward-header">
+                                        <div class="fire-badge">${reward.badge}</div>
+                                        <div class="diamond-count">
+                                            <i class="fas fa-gem"></i>
+                                            <span>${reward.diamonds}</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 style="color: white; margin-bottom: 1rem;">${reward.title}</h3>
+                                    
+                                    <ul class="fire-reward-list">
+                                        ${reward.features.map(feature => `
+                                            <li>${feature}</li>
+                                        `).join('')}
+                                    </ul>
+                                    
+                                    <div class="points-cost">
+                                        <div class="cost-label">السعر:</div>
+                                        <div class="cost-value">${this.formatPoints(reward.pointsCost)} نقطة</div>
+                                    </div>
+                                    
+                                    <button class="btn ${canClaim ? 'btn-fire' : ''} btn-block" 
+                                            data-fire="${reward.id}"
+                                            style="margin-top: 1.5rem;"
+                                            ${!canClaim ? 'disabled' : ''}>
+                                        ${canClaim ? 
+                                            `<i class="fas fa-gem"></i> احصل على ${reward.diamonds} ماسة` :
+                                            `<i class="fas fa-lock"></i> تحتاج ${this.formatPoints(reward.pointsCost - (this.userData?.points || 0))} نقطة`
+                                        }
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-info-circle"></i> معلومات الجوائز</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <p><strong>🎮 كيف تعمل جوائز Free Fire:</strong></p>
+                            <ol style="padding-right: 1.5rem; margin-top: 1rem;">
+                                <li>اكسب نقاط من الإعلانات والعروض</li>
+                                <li>اجمع 100,000 نقطة على الأقل</li>
+                                <li>اختر الجائزة المناسبة</li>
+                                <li>أدخل معرف Free Fire الخاص بك</li>
+                                <li>ستصل الماسات إلى حسابك خلال 24 ساعة</li>
+                            </ol>
+                            <p style="margin-top: 1rem; color: var(--fire-yellow);">
+                                <i class="fas fa-exclamation-circle"></i> تأكد من إدخال معرف Free Fire الصحيح في صفحة الإعدادات
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getLeaderboardHTML() {
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-trophy"></i> المتصدرين</h1>
+                        <p>ترتيب المستخدمين حسب النقاط</p>
+                    </div>
+                    
+                    <div class="leaderboard-container">
+                        ${this.leaderboard.map((user, index) => `
+                            <div class="leaderboard-card">
+                                <div class="leaderboard-row">
+                                    <div class="rank ${index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : ''}">
+                                        ${index + 1}
+                                    </div>
+                                    <div class="user-avatar-small">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="user-info-small">
+                                        <div class="user-name">${user.name || 'مستخدم'}</div>
+                                        <div class="user-points">${this.formatPoints(user.points || 0)} نقطة ($${this.formatDollars(user.points || 0)})</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            getWithdrawHTML() {
+                const totalPoints = this.userData?.points || 0;
+                const canWithdraw = totalPoints >= this.pointSystem.minWithdrawal;
+                
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-wallet"></i> السحب</h1>
+                        <p>اسحب نقاطك إلى PayPal أو Amazon!</p>
+                        <div class="points-converter" style="margin: 1rem auto; max-width: 400px;">
+                            <i class="fas fa-exchange-alt"></i>
+                            <span>الحد الأدنى للسحب: 100,000 نقطة = 10 دولار</span>
+                        </div>
+                    </div>
+                    
+                    <div class="gift-cards-grid">
+                        ${this.giftCards.map(card => {
+                            const canClaim = totalPoints >= card.pointsCost;
+                            
+                            return `
+                                <div class="gift-card">
+                                    <div class="gift-card-icon ${card.color}">
+                                        <i class="${card.icon}"></i>
+                                    </div>
+                                    <h3 class="gift-card-title">${card.name}</h3>
+                                    <div class="gift-card-cost">${this.formatPoints(card.pointsCost)} نقطة</div>
+                                    <p style="color: var(--gray); margin-bottom: 1rem;">${card.value}</p>
+                                    <button class="btn ${canClaim ? 'btn-cash' : ''} btn-block" 
+                                            data-card="${card.id}"
+                                            ${!canClaim ? 'disabled' : ''}>
+                                        ${canClaim ? 
+                                            `<i class="fas fa-shopping-cart"></i> استبدال` :
+                                            `<i class="fas fa-lock"></i> تحتاج ${this.formatPoints(card.pointsCost - totalPoints)} نقطة`
+                                        }
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-info-circle"></i> شروط السحب</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <p><strong>📋 متطلبات السحب:</strong></p>
+                            <ul style="padding-right: 1.5rem; margin-top: 1rem;">
+                                <li>الحد الأدنى للسحب: 100,000 نقطة (10 دولار)</li>
+                                <li>يجب أن يكون الحساب نشطاً لمدة 7 أيام على الأقل</li>
+                                <li>يجب تأكيد البريد الإلكتروني</li>
+                                <li>المعالجة تستغرق 24-48 ساعة</li>
+                            </ul>
+                            
+                            <div style="margin-top: 1.5rem; padding: 1rem; background: var(--gray-light); border-radius: var(--border-radius);">
+                                <p><strong>💰 رصيدك الحالي:</strong> ${this.formatPoints(totalPoints)} نقطة ($${this.formatDollars(totalPoints)})</p>
+                                <p><strong>🎯 النقاط المتبقية للوصول للحد الأدنى:</strong> ${canWithdraw ? '0' : this.formatPoints(this.pointSystem.minWithdrawal - totalPoints)} نقطة</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            getProfileHTML() {
+                const totalPoints = this.userData?.points || 0;
+                
+                return `
+                    <div class="welcome-section">
+                        <h1 class="section-title"><i class="fas fa-user"></i> الملف الشخصي</h1>
+                        <p>إدارة حسابك وإعداداتك</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-user-circle"></i> معلومات الحساب</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                                <div class="avatar" style="width: 80px; height: 80px;">
+                                    <i class="fas fa-user" style="font-size: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <h3 style="margin-bottom: 5px;">${this.userData?.name || 'مستخدم'}</h3>
+                                    <p style="color: var(--gray);">${this.userData?.email || 'demo@rewardify.com'}</p>
+                                    <div style="display: flex; gap: 1rem; margin-top: 10px;">
+                                        <span class="dollar-display">
+                                            <i class="fas fa-dollar-sign"></i>
+                                            <span>${this.formatDollars(totalPoints)}</span>
+                                        </span>
+                                        <span class="daily-limit-indicator">
+                                            <i class="fas fa-trophy"></i>
+                                            <span>المستوى ${this.userData?.level || 1}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-gamepad"></i> Free Fire ID</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <div class="form-group">
+                                <label for="fire-id">معرف Free Fire</label>
+                                <input type="text" id="fire-id" class="form-control" placeholder="أدخل معرف Free Fire الخاص بك" value="${this.userData?.fireGameId || ''}">
+                            </div>
+                            <button class="btn btn-primary btn-block" id="save-fire-id">
+                                <i class="fas fa-save"></i> حفظ
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-bar"></i> الإحصائيات</h3>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                                <div style="text-align: center; padding: 1rem; background: var(--gray-light); border-radius: var(--border-radius);">
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${this.formatPoints(this.userData?.totalEarned || 0)}</div>
+                                    <div style="font-size: 0.9rem; color: var(--gray);">النقاط الكلية</div>
+                                </div>
+                                <div style="text-align: center; padding: 1rem; background: var(--gray-light); border-radius: var(--border-radius);">
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--ad-color);">${this.userData?.totalAdsWatched || 0}</div>
+                                    <div style="font-size: 0.9rem; color: var(--gray);">إعلانات شوهدت</div>
+                                </div>
+                                <div style="text-align: center; padding: 1rem; background: var(--gray-light); border-radius: var(--border-radius);">
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--offerwall-color);">${this.userData?.totalOffersCompleted || 0}</div>
+                                    <div style="font-size: 0.9rem; color: var(--gray);">عروض مكتملة</div>
+                                </div>
+                                <div style="text-align: center; padding: 1rem; background: var(--gray-light); border-radius: var(--border-radius);">
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: var(--primary);">${this.userData?.streak || 1}</div>
+                                    <div style="font-size: 0.9rem; color: var(--gray);">أيام متتالية</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            setupDashboardEvents() {
+                document.getElementById('start-earning')?.addEventListener('click', () => {
+                    this.loadPage('ads');
+                });
+                
+                document.querySelectorAll('[data-page]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const page = btn.dataset.page;
+                        this.loadPage(page);
+                    });
+                });
+            }
+
+            setupAdsEvents() {
+                document.querySelectorAll('[data-ad]').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const adId = e.target.closest('button').dataset.ad;
+                        await this.watchAd(adId);
+                    });
+                });
+            }
+
+            setupOfferwallEvents() {
+                document.querySelectorAll('[data-offer]').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const offerId = e.target.closest('button').dataset.offer;
+                        await this.completeOffer(offerId);
+                    });
+                });
+            }
+
+            setupWheelEvents() {
+                document.getElementById('spin-btn')?.addEventListener('click', () => {
+                    this.spinWheel();
+                });
+            }
+
+            setupTasksEvents() {
+                document.querySelectorAll('[data-task]').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const taskId = e.target.closest('button').dataset.task;
+                        await this.completeTask(taskId);
+                    });
+                });
+            }
+
+            setupFireRewardsEvents() {
+                document.querySelectorAll('[data-fire]').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const rewardId = e.target.closest('button').dataset.fire;
+                        await this.claimFireReward(rewardId);
+                    });
+                });
+            }
+
+            setupWithdrawEvents() {
+                document.querySelectorAll('[data-card]').forEach(btn => {
+                    btn.addEventListener('click', async (e) => {
+                        const cardId = e.target.closest('button').dataset.card;
+                        await this.claimGiftCard(cardId);
+                    });
+                });
+            }
+
+            setupProfileEvents() {
+                document.getElementById('save-fire-id')?.addEventListener('click', async () => {
+                    const fireId = document.getElementById('fire-id').value;
+                    if (fireId) {
+                        this.userData.fireGameId = fireId;
+                        await this.saveUserData();
+                        this.showToast('✅ تم حفظ معرف Free Fire');
+                    }
+                });
+            }
+
+            canEarnPoints(points, category) {
+                const remainingDaily = this.pointSystem.dailyLimit - this.dailyTracking.totalEarnedToday;
+                
+                if (remainingDaily <= 0) {
+                    return { canEarn: false, reason: '🚫 وصلت للحد اليومي (33,000 نقطة)' };
+                }
+                
+                if (points > remainingDaily) {
+                    return { canEarn: false, reason: `🚫 النقاط المطلوبة (${this.formatPoints(points)}) تتجاوز الحد اليومي المتبقي (${this.formatPoints(remainingDaily)})` };
+                }
+                
+                switch(category) {
+                    case 'ads':
+                        const remainingAds = this.pointSystem.maxDailyFromAds - this.dailyTracking.earnedFromAds;
+                        if (points > remainingAds) {
+                            return { canEarn: false, reason: `🚫 وصلت للحد الأقصى للإعلانات اليوم (${this.formatPoints(this.pointSystem.maxDailyFromAds)} نقطة)` };
+                        }
+                        break;
+                        
+                    case 'offers':
+                        const remainingOffers = this.pointSystem.maxDailyFromOffers - this.dailyTracking.earnedFromOffers;
+                        if (points > remainingOffers) {
+                            return { canEarn: false, reason: `🚫 وصلت للحد الأقصى للعروض اليوم (${this.formatPoints(this.pointSystem.maxDailyFromOffers)} نقطة)` };
+                        }
+                        break;
+                        
+                    case 'tasks':
+                        const remainingTasks = this.pointSystem.maxDailyFromTasks - this.dailyTracking.earnedFromTasks;
+                        if (points > remainingTasks) {
+                            return { canEarn: false, reason: `🚫 وصلت للحد الأقصى للمهام اليوم (${this.formatPoints(this.pointSystem.maxDailyFromTasks)} نقطة)` };
+                        }
+                        break;
+                        
+                    case 'wheel':
+                        const remainingWheel = this.pointSystem.maxDailyFromWheel - this.dailyTracking.earnedFromWheel;
+                        if (points > remainingWheel) {
+                            return { canEarn: false, reason: `🚫 وصلت للحد الأقصى للدولاب اليوم (${this.formatPoints(this.pointSystem.maxDailyFromWheel)} نقطة)` };
+                        }
+                        break;
+                }
+                
+                return { canEarn: true, reason: '' };
+            }
+
+            updateDailyTracking(points, category) {
+                this.dailyTracking.totalEarnedToday += points;
+                
+                switch(category) {
+                    case 'ads':
+                        this.dailyTracking.earnedFromAds += points;
+                        break;
+                    case 'offers':
+                        this.dailyTracking.earnedFromOffers += points;
+                        break;
+                    case 'tasks':
+                        this.dailyTracking.earnedFromTasks += points;
+                        break;
+                    case 'wheel':
+                        this.dailyTracking.earnedFromWheel += points;
+                        break;
+                }
+                
+                this.updateDailyLimitUI();
+            }
+
+            updateDailyLimitUI() {
+                const earnedToday = this.dailyTracking.totalEarnedToday;
+                const remaining = this.pointSystem.dailyLimit - earnedToday;
+                
+                document.getElementById('daily-progress').textContent = 
+                    `${this.formatPoints(earnedToday)}/${this.formatPoints(this.pointSystem.dailyLimit)}`;
+                
+                document.getElementById('side-daily-progress').textContent = 
+                    `${this.formatPoints(earnedToday)}/${this.formatPoints(this.pointSystem.dailyLimit)}`;
+                
+                const indicator = document.getElementById('daily-limit-indicator');
+                const percentage = (earnedToday / this.pointSystem.dailyLimit) * 100;
+                
+                if (percentage >= 90) {
+                    indicator.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+                } else if (percentage >= 70) {
+                    indicator.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                } else {
+                    indicator.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                }
+            }
+
+            async awardPoints(points, type, category) {
+                if (!this.userData) return false;
+                
+                const checkResult = this.canEarnPoints(points, category);
+                if (!checkResult.canEarn) {
+                    this.showToast(checkResult.reason);
+                    return false;
+                }
+                
+                this.userData.points += points;
+                this.userData.totalEarned += points;
+                this.userData.dailyPoints = (this.userData.dailyPoints || 0) + points;
+                
+                this.updateDailyTracking(points, category);
+                
+                const currentDayIndex = this.fiveDaysChallenge.currentDay - 1;
+                const currentDay = this.fiveDaysChallenge.days[currentDayIndex];
+                
+                if (!currentDay.completed) {
+                    currentDay.pointsEarned += points;
+                    this.fiveDaysChallenge.totalEarned += points;
+                    
+                    if (currentDay.pointsEarned >= this.fiveDaysChallenge.dailyGoal) {
+                        currentDay.completed = true;
+                        currentDay.pointsEarned = this.fiveDaysChallenge.dailyGoal;
+                        this.showToast(`🎊 أكملت اليوم ${this.fiveDaysChallenge.currentDay}!`);
+                        
+                        if (this.fiveDaysChallenge.currentDay === 5) {
+                            this.showToast('🏆 مبروك! أكملت تحدي 5 أيام وربحت 165,000 نقطة!');
+                        }
+                    }
+                }
+                
+                this.levelSystem.currentXP += points;
+                
+                if (this.levelSystem.currentXP >= this.levelSystem.nextLevelXP) {
+                    this.levelSystem.currentLevel++;
+                    this.levelSystem.currentXP = this.levelSystem.currentXP - this.levelSystem.nextLevelXP;
+                    this.levelSystem.nextLevelXP = 10000 * this.levelSystem.currentLevel;
+                    
+                    const levelReward = this.levelSystem.rewardsPerLevel.find(r => r.level === this.levelSystem.currentLevel);
+                    if (levelReward) {
+                        this.userData.points += levelReward.reward;
+                        this.showToast(`🎊 وصلت للمستوى ${this.levelSystem.currentLevel}! +${this.formatPoints(levelReward.reward)} نقطة`);
+                    }
+                }
+                
+                this.updateUI();
+                
+                const pointsElement = document.getElementById('user-points');
+                if (pointsElement) {
+                    pointsElement.classList.add('points-updated');
+                    setTimeout(() => pointsElement.classList.remove('points-updated'), 500);
+                }
+                
+                await this.saveUserData();
+                return true;
+            }
+
+            async watchAd(adId) {
+                const ad = this.adMobAds.find(a => a.id === adId);
+                if (!ad) return;
+                
+                if (ad.completedToday >= ad.dailyLimit) {
+                    this.showToast('🚫 وصلت للحد اليومي لهذا الإعلان');
+                    return;
+                }
+                
+                const result = await this.awardPoints(ad.points, 'ad_watch', 'ads');
+                if (result) {
+                    ad.completedToday++;
+                    ad.categoryPoints += ad.points;
+                    
+                    if (ad.type === 'rewarded_video') {
+                        this.showRewardedVideoModal(ad.points);
+                    } else {
+                        this.showToast(`🎉 +${this.formatPoints(ad.points)} نقطة من ${ad.title} ($${this.formatDollars(ad.points)})`);
+                    }
+                    
+                    this.updateTaskProgress('watch_5_ads', 1);
+                    this.loadPage(this.currentPage);
+                }
+            }
+
+            async completeOffer(offerId) {
+                const offer = this.cpaleadOffers.find(o => o.id === offerId);
+                if (!offer) return;
+                
+                const result = await this.awardPoints(offer.points, 'offer_complete', 'offers');
+                if (result) {
+                    offer.categoryPoints += offer.points;
+                    this.userData.totalOffersCompleted = (this.userData.totalOffersCompleted || 0) + 1;
+                    
+                    this.showToast(`🎉 +${this.formatPoints(offer.points)} نقطة من ${offer.title} ($${this.formatDollars(offer.points)})`);
+                    this.updateTaskProgress('complete_offer', 1);
+                    this.loadPage(this.currentPage);
+                    this.saveUserData();
+                }
+            }
+
+            async completeTask(taskId) {
+                const task = this.dailyTasks.find(t => t.id === taskId);
+                if (!task) return;
+                
+                if (task.completed) {
+                    this.showToast('🚫 هذه المهمة مكتملة بالفعل');
+                    return;
+                }
+                
+                const result = await this.awardPoints(task.points, 'task_complete', 'tasks');
+                if (result) {
+                    task.completed = true;
+                    task.categoryPoints += task.points;
+                    
+                    this.showToast(`🎉 +${this.formatPoints(task.points)} نقطة من ${task.title} ($${this.formatDollars(task.points)})`);
+                    this.loadPage(this.currentPage);
+                    this.saveUserData();
+                }
+            }
+
+            updateTaskProgress(taskId, progress) {
+                const task = this.dailyTasks.find(t => t.id === taskId);
+                if (!task || task.completed) return;
+                
+                task.progress += progress;
+                if (task.progress >= task.maxProgress) {
+                    task.completed = true;
+                    this.awardPoints(task.points, 'task_complete', 'tasks');
+                    this.showToast(`🎉 أكملت مهمة ${task.title}! +${this.formatPoints(task.points)} نقطة`);
+                }
+            }
+
+            async spinWheel() {
+                if (this.wheelSpunToday) {
+                    this.showToast('🚫 لقد درت الدولاب اليوم، عد غداً!');
+                    return;
+                }
+                
+                const checkResult = this.canEarnPoints(1000, 'wheel');
+                if (!checkResult.canEarn) {
+                    this.showToast(checkResult.reason);
+                    return;
+                }
+                
+                const wheel = document.getElementById('wheel');
+                const spinBtn = document.getElementById('spin-btn');
+                const timer = document.getElementById('wheel-timer');
+                
+                spinBtn.disabled = true;
+                timer.textContent = 'جاري الدوران...';
+                
+                const spinDuration = 3000;
+                const extraSpins = 5;
+                const totalSpins = 360 * 5 + extraSpins * 360;
+                const prizeIndex = Math.floor(Math.random() * this.wheelPrizes.length);
+                const prizeAngle = (prizeIndex * 60) + 15;
+                const finalRotation = totalSpins + prizeAngle;
+                
+                wheel.style.transition = 'transform 3s cubic-bezier(0.2, 0.8, 0.3, 1)';
+                wheel.style.transform = `rotate(${finalRotation}deg)`;
+                
+                setTimeout(async () => {
+                    const prize = this.wheelPrizes[prizeIndex];
+                    const result = await this.awardPoints(prize, 'wheel_spin', 'wheel');
+                    
+                    if (result) {
+                        this.wheelSpunToday = true;
+                        this.showToast(`🎡 مبروك! فزت بـ ${this.formatPoints(prize)} نقطة ($${this.formatDollars(prize)})`);
+                        timer.textContent = 'عودة غداً!';
+                        spinBtn.textContent = 'تم الدوران اليوم';
+                        this.loadPage(this.currentPage);
+                        this.saveUserData();
+                    }
+                }, spinDuration);
+            }
+
+            async claimFireReward(rewardId) {
+                const reward = this.fireRewards.find(r => r.id === rewardId);
+                if (!reward) return;
+                
+                if ((this.userData?.points || 0) < reward.pointsCost) {
+                    this.showToast(`🚫 تحتاج ${this.formatPoints(reward.pointsCost - (this.userData?.points || 0))} نقطة إضافية`);
+                    return;
+                }
+                
+                if (!this.userData?.fireGameId) {
+                    this.showToast('⚠️ الرجاء إدخال معرف Free Fire في صفحة الإعدادات أولاً');
+                    this.loadPage('profile');
+                    return;
+                }
+                
+                const confirmed = confirm(`هل تريد استبدال ${this.formatPoints(reward.pointsCost)} نقطة بـ ${reward.diamonds} ماسة Free Fire؟`);
+                if (confirmed) {
+                    this.userData.points -= reward.pointsCost;
+                    this.userData.claimedRewards = this.userData.claimedRewards || [];
+                    this.userData.claimedRewards.push(rewardId);
+                    
+                    this.updateUI();
+                    await this.saveUserData();
+                    
+                    this.showToast(`✅ تم طلب ${reward.diamonds} ماسة لـ Free Fire! ستصل خلال 24 ساعة`);
+                    this.loadPage(this.currentPage);
+                }
+            }
+
+            async claimGiftCard(cardId) {
+                const card = this.giftCards.find(c => c.id === cardId);
+                if (!card) return;
+                
+                if ((this.userData?.points || 0) < card.pointsCost) {
+                    this.showToast(`🚫 تحتاج ${this.formatPoints(card.pointsCost - (this.userData?.points || 0))} نقطة إضافية`);
+                    return;
+                }
+                
+                const confirmed = confirm(`هل تريد استبدال ${this.formatPoints(card.pointsCost)} نقطة بـ ${card.value} ${card.name}؟`);
+                if (confirmed) {
+                    this.userData.points -= card.pointsCost;
+                    this.userData.totalWithdrawn = (this.userData.totalWithdrawn || 0) + card.pointsCost;
+                    this.userData.claimedGiftCards = this.userData.claimedGiftCards || [];
+                    this.userData.claimedGiftCards.push(cardId);
+                    
+                    this.updateUI();
+                    await this.saveUserData();
+                    
+                    this.showToast(`✅ تم طلب ${card.value} ${card.name}! ستصل خلال 24-48 ساعة`);
+                    this.loadPage(this.currentPage);
+                }
+            }
+
+            showRewardedVideoModal(points) {
+                const modal = document.getElementById('rewarded-video-modal');
+                const videoReward = document.getElementById('video-reward');
+                const videoTimer = document.getElementById('video-timer');
+                const closeBtn = document.getElementById('close-video-btn');
+                
+                videoReward.textContent = `+${this.formatPoints(points)} نقطة`;
+                modal.classList.add('active');
+                
+                let timeLeft = 30;
+                const timer = setInterval(() => {
+                    timeLeft--;
+                    videoTimer.textContent = `${timeLeft} ثانية متبقية`;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        modal.classList.remove('active');
+                        this.showToast(`🎬 تمت مشاهدة الفيديو! +${this.formatPoints(points)} نقطة ($${this.formatDollars(points)})`);
+                    }
+                }, 1000);
+                
+                closeBtn.onclick = () => {
+                    clearInterval(timer);
+                    modal.classList.remove('active');
+                    this.showToast(`🎬 تمت مشاهدة الفيديو! +${this.formatPoints(points)} نقطة ($${this.formatDollars(points)})`);
+                };
+            }
+
+            updateUI() {
+                if (this.userData) {
+                    const points = this.userData.points || 0;
+                    const dollars = this.formatDollars(points);
+                    const formattedPoints = this.formatPoints(points);
+                    
+                    document.getElementById('user-points').textContent = formattedPoints;
+                    document.getElementById('user-name').textContent = this.userData.name;
+                    document.getElementById('user-level').textContent = this.userData.level || 1;
+                    document.getElementById('referral-code').textContent = this.userData.referralCode || 'RWD-DEMO';
+                    
+                    document.getElementById('dollar-value').innerHTML = `
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>${dollars}</span>
+                    `;
+                    
+                    document.getElementById('side-dollar-value').textContent = dollars;
+                }
+            }
+
+            async copyReferralCode() {
+                if (!this.userData) return;
+                
+                try {
+                    await navigator.clipboard.writeText(this.userData.referralCode);
+                    this.showToast('✅ تم نسخ كود الإحالة');
+                } catch (error) {
+                    console.error('خطأ في النسخ:', error);
+                    this.showToast('❌ فشل نسخ كود الإحالة');
+                }
+            }
+
+            showToast(message) {
+                const existingToast = document.querySelector('.toast');
+                if (existingToast) existingToast.remove();
+                
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.textContent = message;
+                
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.style.animation = 'slideUp 0.3s ease reverse';
+                        setTimeout(() => toast.remove(), 300);
+                    }
+                }, 3000);
+            }
+        }
+
+        // تشغيل التطبيق
+        document.addEventListener('DOMContentLoaded', () => {
+            window.rewardifyPro = new RewardifyProApp();
+        });
+    </script>
+</body>
+</html>
